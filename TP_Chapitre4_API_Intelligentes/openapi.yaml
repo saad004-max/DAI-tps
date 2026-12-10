@@ -1,0 +1,59 @@
+openapi: 3.0.3
+info:
+  title: API intelligente de classification des réclamations
+  version: 1.0.0
+  description: API REST Flask utilisant un modèle NLP Zero-Shot multilingue.
+servers:
+  - url: http://127.0.0.1:5000
+paths:
+  /api/v1/health:
+    get:
+      summary: Vérifier l'état du service et du modèle
+      responses:
+        '200': {description: Service opérationnel}
+        '503': {description: Modèle non chargé}
+  /api/v1/classifications:
+    post:
+      summary: Classifier une réclamation
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - in: header
+          name: X-API-Key
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [texte]
+              properties:
+                texte:
+                  type: string
+                  example: "J'ai été débité deux fois."
+                categories:
+                  type: array
+                  minItems: 2
+                  maxItems: 8
+                  items: {type: string}
+      responses:
+        '200': {description: Classification réussie}
+        '400': {description: Données invalides}
+        '401': {description: Clé API invalide}
+        '429': {description: Quota dépassé}
+        '500': {description: Erreur d'inférence}
+  /api/v1/metrics:
+    get:
+      summary: Consulter les statistiques de performance
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200': {description: Statistiques retournées}
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
